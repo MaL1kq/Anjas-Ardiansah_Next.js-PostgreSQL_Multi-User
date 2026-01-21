@@ -1,0 +1,68 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Hapus baris berikut:
+  // url      = env("DATABASE_URL")
+}
+
+// ... (definisi model-model Anda tetap sama)
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String   // Kolom untuk password hashed
+  role          String   @default("user") // "user" atau "admin"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  accounts   Account[]
+  sessions   Session[]
+  laptops    Laptop[] // Relasi ke Laptop
+}
+
+model Account {
+  id                 String   @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Laptop {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  price       Int      // Harga dalam satuan terkecil (misalnya sen, atau langsung angka)
+  condition   String   // "Baru" atau "Bekas"
+  userId      String   // ID Pengguna yang menjual
+  user        User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

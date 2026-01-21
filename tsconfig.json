@@ -17,9 +17,11 @@
       {
         "name": "next"
       }
-    ],
+        "baseUrl": "./",
     "paths": {
-      "@/*": ["./*"]
+      "@/lib/*": ["src/lib/*"],
+      "@/app/*": ["src/app/*"],
+      "@/*": ["src/*"]
     }
   },
   "include": [
